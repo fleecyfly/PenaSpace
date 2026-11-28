@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PenaSpace — Majalah Digital & Ruang Karya Mas Fano</title>
+
+  <!-- Google Fonts: Playfair Display, Lora & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF8F5',
+            paperWarm: '#F3EFE8',
+            ink: '#1C1917',
+            inkMuted: '#57534E',
+            burgundy: '#8B2635',
+            burgundyHover: '#6F1D29',
+            burgundySoft: '#F8ECEE',
+            borderWarm: '#E5DFD5'
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            serif: ['"Lora"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1C1917;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle Editorial Paper Texture */
+    .paper-grain {
+      background-image: radial-gradient(rgba(28, 25, 23, 0.04) 1px, transparent 0);
+      background-size: 22px 22px;
+    }
+
+    /* Magazine Book Spine Shadow */
+    .magazine-cover-shadow {
+      box-shadow:
+        inset 6px 0 12px rgba(0, 0, 0, 0.25),
+        inset 2px 0 3px rgba(255, 255, 255, 0.2),
+        0 16px 32px -10px rgba(28, 25, 23, 0.22);
+    }
+
+    /* Editorial Drop Cap */
+    .editorial-dropcap::first-letter {
+      float: left;
+      font-family: 'Playfair Display', serif;
+      font-size: 3.8rem;
+      line-height: 0.82;
+      padding-top: 4px;
+      padding-right: 12px;
+      padding-bottom: 2px;
+      color: #8B2635;
+      font-weight: 700;
+    }
+
+    /* Prose Formatting for Reader & Live Preview */
+    .editorial-prose h2 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 1.55em;
+      line-height: 1.3;
+      margin-top: 1.85em;
+      margin-bottom: 0.65em;
+      color: #1C1917;
+    }
+    .editorial-prose p {
+      margin-bottom: 1.4em;
+      line-height: 1.88;
+    }
+    .editorial-prose blockquote {
+      border-left: 3px solid #8B2635;
+      background-color: #F3EFE8;
+      padding: 1.15em 1.4em;
+      margin: 1.75em 0;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.12em;
+      color: #292524;
+      border-radius: 0 0.85rem 0.85rem 0;
+    }
+    .editorial-prose hr {
+      border: 0;
+      text-align: center;
+      margin: 2.2em 0;
+    }
+    .editorial-prose hr::before {
+      content: "❖   ❖   ❖";
+      color: #8B2635;
+      letter-spacing: 0.5em;
+      font-size: 0.85rem;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hide scrollbar for horizontal category bar */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col paper-grain selection:bg-burgundySoft selection:text-burgundy">
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER                                          -->
+  <!-- ===================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 left-5 sm:left-auto z-[100] flex flex-col items-end gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- CUSTOM CONFIRMATION MODAL                                             -->
+  <!-- ===================================================================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+    <div class="bg-paper border border-borderWarm rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in">
+      <div class="flex items-center gap-3 text-burgundy mb-3">
+        <div class="p-2.5 rounded-2xl bg-burgundySoft">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="confirm-title" class="font-display font-bold text-xl text-ink">Konfirmasi</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-inkMuted leading-relaxed mb-6">
+        Apakah Anda yakin ingin melanjutkan?
+      </p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium text-inkMuted hover:bg-paperWarm transition">
+          Batal
+        </button>
+        <button id="confirm-ok-btn" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-burgundy text-white hover:bg-burgundyHover transition shadow-sm">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LINK 1: PORTAL PUBLIK PEMBACA (`#/` atau tanpa hash)                  -->
+  <!-- ===================================================================== -->
+  <div id="reader-portal" class="flex-1 flex flex-col">
+    <!-- Top Editorial Masthead -->
+    <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur-md border-b border-borderWarm">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3.5 gap-3 border-b border-borderWarm/60">
+          <!-- Brand Logo -->
+          <a href="#/" onclick="navigateTo('#/')" class="flex items-center gap-3 group">
+            <div class="w-10 h-10 rounded-2xl bg-burgundy text-paper flex items-center justify-center font-display font-bold text-xl shadow-xs group-hover:bg-ink transition-colors">
+              P
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-2xl tracking-tight text-ink">PenaSpace</span>
+                <span class="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-burgundySoft text-burgundy font-bold">
+                  Majalah Digital
+                </span>
+              </div>
+              <p class="text-xs text-inkMuted">Ruang Karya &amp; Majalah Sastra-Budaya Mas Fano</p>
+            </div>
+          </a>
+
+          <!-- Search & Studio Shortcut -->
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <div class="relative flex-1 sm:w-64">
+              <i data-lucide="search" class="w-4 h-4 text-inkMuted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                id="search-input"
+                type="text"
+                placeholder="Cari edisi, judul, gagasan..."
+                class="w-full pl-9 pr-4 py-2 text-sm bg-paperWarm/80 border border-borderWarm rounded-xl focus:outline-none focus:border-burgundy focus:bg-white transition"
+              />
+            </div>
+            <button
+              onclick="navigateTo('#/dapur-fano')"
+              title="Buka Dapur Redaksi Mas Fano"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-borderWarm bg-white hover:border-burgundy text-xs font-semibold text-inkMuted hover:text-burgundy transition shrink-0"
+            >
+              <i data-lucide="feather" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Dapur Redaksi</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Tabs -->
+        <nav class="flex items-center justify-between py-2.5 overflow-x-auto no-scrollbar gap-3">
+          <div id="category-tabs" class="flex items-center gap-1.5 sm:gap-2"></div>
+          <div class="hidden md:flex items-center gap-2 text-xs text-inkMuted shrink-0">
+            <span id="public-sync-dot" class="inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            <span id="public-sync-label">Menghubungkan Cloud...</span>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Reader Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-12">
+      <!-- Permission / Connection Alert on Public View if Rules Locked -->
+      <div id="public-db-warning" class="hidden mb-8 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-900 text-xs sm:text-sm flex items-start gap-3">
+        <i data-lucide="shield-alert" class="w-5 h-5 text-red-600 shrink-0 mt-0.5"></i>
+        <div>
+          <p class="font-bold">Akses Database Firebase Belum Dibuka (Permission Denied)</p>
+          <p class="mt-0.5 text-red-800">Silakan buka tab <strong>Rules</strong> di Realtime Database Firebase dan pastikan <code>".read": true</code> serta <code>".write": true</code> sudah dipublikasikan.</p>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="reader-loading" class="py-20 text-center">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-burgundySoft text-burgundy mb-4 animate-bounce">
+          <i data-lucide="book-open" class="w-6 h-6"></i>
+        </div>
+        <p class="font-display text-xl text-ink">Menata Rak Majalah PenaSpace...</p>
+        <p class="text-sm text-inkMuted mt-1">Mengambil edisi terbaru karya Mas Fano dari Cloud</p>
+      </div>
+
+      <!-- Featured Hero Edition -->
+      <section id="hero-featured-section" class="hidden mb-14 fade-in"></section>
+
+      <!-- Magazine Editions Grid -->
+      <section id="shelf-section" class="hidden fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-borderWarm pb-4 mb-8 gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-burgundy">Katalog Terbitan</span>
+            <h2 id="shelf-heading" class="font-display font-bold text-2xl sm:text-3xl text-ink mt-1">
+              Rak Majalah &amp; Tulisan Pilihan
+            </h2>
+          </div>
+          <p id="shelf-count" class="text-sm text-inkMuted">Menampilkan 0 edisi</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="shelf-empty" class="hidden bg-paperWarm/70 border border-borderWarm rounded-3xl p-12 text-center">
+          <i data-lucide="library" class="w-10 h-10 text-inkMuted mx-auto mb-3"></i>
+          <h3 class="font-display font-bold text-xl text-ink">Belum Ada Edisi Ditemukan</h3>
+          <p class="text-sm text-inkMuted max-w-md mx-auto mt-1">
+            Coba ubah kata kunci pencarian atau pilih rubrik lain untuk menjelajahi karya Mas Fano.
+          </p>
+        </div>
+
+        <div id="magazine-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-borderWarm bg-paperWarm/60 mt-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-inkMuted">
+        <div class="flex items-center gap-2.5 text-center sm:text-left">
+          <span class="font-display font-bold text-base text-ink">PenaSpace</span>
+          <span>&bull;</span>
+          <span>Majalah Digital &amp; Arsip Pemikiran Mas Fano</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span>Terbit Berkala</span>
+          <a
+            href="#/dapur-fano"
+            onclick="navigateTo('#/dapur-fano')"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-paper border border-borderWarm hover:border-burgundy text-inkMuted hover:text-burgundy font-medium transition"
+          >
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span>Dapur Redaksi</span>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODE BACA MAJALAH (Full-Screen Reader Overlay)                        -->
+  <!-- ===================================================================== -->
+  <div id="magazine-reader-modal" class="fixed inset-0 z-50 hidden bg-paper overflow-y-auto">
+    <!-- Top Reading Progress Bar -->
+    <div class="fixed top-0 left-0 right-0 h-1.5 bg-paperWarm z-50">
+      <div id="reading-progress-bar" class="h-full bg-burgundy transition-all duration-150 w-0"></div>
+    </div>
+
+    <!-- Sticky Reader Controls -->
+    <div class="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-borderWarm">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+        <button
+          onclick="closeMagazineReader()"
+          class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-ink hover:bg-paperWarm transition"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Kembali</span>
+        </button>
+
+        <div class="hidden md:flex items-center gap-2 text-xs text-inkMuted truncate max-w-xs">
+          <span id="reader-nav-issue" class="font-bold text-burgundy">Vol. 01</span>
+          <span>&bull;</span>
+          <span id="reader-nav-title" class="truncate">Judul Edisi</span>
+        </div>
+
+        <!-- Font Size Controls & Share -->
+        <div class="flex items-center gap-1.5">
+          <div class="flex items-center bg-paperWarm rounded-xl p-1 border border-borderWarm" title="Ukuran Huruf Baca">
+            <button onclick="setReaderFontSize('sm')" data-font="sm" class="font-size-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Kecil</button>
+            <button onclick="setReaderFontSize('md')" data-font="md" class="font-size-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-ink shadow-xs transition">Normal</button>
+            <button onclick="setReaderFontSize('lg')" data-font="lg" class="font-size-btn px-2.5 py-1 rounded-lg text-xs font-medium transition">Besar</button>
+          </div>
+          <button
+            onclick="shareCurrentMagazine()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-burgundy text-paper hover:bg-burgundyHover text-xs font-semibold transition"
+            title="Bagikan Tautan Edisi Ini"
+          >
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Bagikan</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Article Body Container -->
+    <article id="reader-article-body" class="max-w-3xl mx-auto px-5 sm:px-8 py-10 sm:py-16"></article>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LINK 2: DAPUR REDAKSI / STUDIO PENULIS MAS FANO (`#/dapur-fano`)      -->
+  <!-- ===================================================================== -->
+  <div id="studio-portal" class="hidden flex-1 flex flex-col bg-[#F4F0E8]">
+    <!-- Studio Header -->
+    <header class="bg-ink text-paper border-b border-stone-800 sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-burgundy text-white flex items-center justify-center font-display font-bold text-lg">
+            P
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-bold text-base sm:text-lg">Dapur Redaksi PenaSpace</span>
+              <span class="hidden sm:inline-block text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-stone-800 text-rose-300 border border-stone-700">
+                Studio Mas Fano
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Cloud Connection Status Badge -->
+          <div id="studio-db-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-800 border border-stone-700 text-[11px] font-semibold text-amber-300">
+            <span id="studio-db-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="studio-db-text">Menghubungkan...</span>
+          </div>
+
+          <a
+            href="#/"
+            onclick="navigateTo('#/')"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs font-medium text-stone-200 transition"
+          >
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Portal Pembaca</span>
+          </a>
+
+          <button
+            id="studio-logout-btn"
+            onclick="logoutStudio()"
+            class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-red-950 hover:bg-red-900 text-xs font-medium text-red-200 transition"
+            title="Kunci Studio"
+          >
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- PIN Gate Screen -->
+    <div id="studio-pin-gate" class="flex-1 flex items-center justify-center p-4">
+      <div class="bg-paper border border-borderWarm rounded-3xl max-w-md w-full p-7 sm:p-8 shadow-xl fade-in">
+        <div class="w-12 h-12 rounded-2xl bg-burgundySoft text-burgundy flex items-center justify-center mb-5">
+          <i data-lucide="key-round" class="w-6 h-6"></i>
+        </div>
+        <h1 class="font-display font-bold text-2xl text-ink">Gerbang Dapur Redaksi</h1>
+        <p class="text-sm text-inkMuted mt-1.5 leading-relaxed">
+          Area khusus Mas Fano untuk menulis, menyunting, dan menerbitkan edisi majalah langsung ke Cloud PenaSpace.
+        </p>
+
+        <form id="pin-form" class="mt-6 space-y-4">
+          <div>
+            <label for="pin-input" class="block text-xs font-bold uppercase tracking-wider text-inkMuted mb-2">
+              Masukkan PIN Redaksi
+            </label>
+            <input
+              id="pin-input"
+              type="password"
+              inputmode="numeric"
+              maxlength="8"
+              placeholder="••••"
+              class="w-full px-4 py-3 text-center text-2xl tracking-[0.5em] font-bold bg-white border border-borderWarm rounded-2xl focus:outline-none focus:border-burgundy"
+              required
+            />
+            <p id="pin-error" class="hidden text-xs text-red-600 mt-2 font-semibold">
+              PIN tidak cocok. Silakan coba lagi.
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3 rounded-2xl bg-burgundy hover:bg-burgundyHover text-paper font-semibold text-sm transition shadow-sm"
+          >
+            Buka Meja Redaksi
+          </button>
+        </form>
+
+        <div class="mt-6 p-3.5 rounded-2xl bg-paperWarm border border-borderWarm flex items-start gap-2.5 text-xs text-inkMuted">
+          <i data-lucide="info" class="w-4 h-4 text-burgundy shrink-0 mt-0.5"></i>
+          <div>
+            PIN default redaksi adalah <code class="px-1.5 py-0.5 rounded bg-white border border-borderWarm font-mono font-bold text-ink">1234</code> (dapat diubah setelah masuk ke studio).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Author Studio Workspace -->
+    <main id="studio-workspace" class="hidden max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-8 fade-in">
+      <!-- Permission Error Alert Box (Shown only if Firebase Rules are locked) -->
+      <div id="studio-permission-alert" class="hidden bg-red-50 border-2 border-red-300 rounded-3xl p-5 sm:p-6 text-red-950 shadow-sm">
+        <div class="flex items-start gap-3.5">
+          <div class="p-2.5 rounded-2xl bg-red-100 text-red-700 shrink-0">
+            <i data-lucide="shield-alert" class="w-6 h-6"></i>
+          </div>
+          <div class="space-y-2 text-xs sm:text-sm">
+            <h3 class="font-display font-bold text-lg text-red-900">Rules Firebase Realtime Database Masih Terkunci!</h3>
+            <p class="leading-relaxed">
+              Aplikasi sudah terhubung ke proyek <strong>penaspace-47c74</strong>, tetapi Firebase menolak izin baca/tulis (<code>PERMISSION_DENIED</code>).
+            </p>
+            <div class="p-3 rounded-xl bg-white/90 border border-red-200 font-mono text-xs text-stone-800">
+              Buka Firebase Console &rarr; Realtime Database &rarr; Tab <strong>Rules</strong> &rarr; ubah <code>".read": true</code> dan <code>".write": true</code> &rarr; klik <strong>Publish</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Box: 2 Link Resmi PenaSpace + Pengaturan PIN -->
+      <section class="bg-paper border border-borderWarm rounded-3xl p-5 sm:p-7 shadow-xs space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="max-w-xl">
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-burgundy mb-1">
+              <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+              <span>2 Link Resmi PenaSpace</span>
+            </div>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-ink">Bagikan Portal &amp; Simpan Ruang Redaksi</h2>
+            <p class="text-xs sm:text-sm text-inkMuted mt-1 leading-relaxed">
+              Setiap edisi yang Mas Fano terbitkan di sini otomatis langsung tayang di <strong>Link Portal Pembaca</strong> secara <em>real-time</em>.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0">
+            <!-- Link 1: Portal Pembaca -->
+            <div class="p-3.5 rounded-2xl bg-paperWarm/80 border border-borderWarm flex flex-col justify-between gap-2.5">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Link 1 &bull; Portal Pembaca</span>
+                <p id="display-reader-url" class="text-xs font-mono text-inkMuted truncate max-w-[220px] mt-0.5">-</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button
+                  onclick="copyPortalLink('reader')"
+                  class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-ink hover:text-white border border-borderWarm text-xs font-semibold text-ink transition"
+                >
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Salin Link Pembaca</span>
+                </button>
+                <button
+                  onclick="openPortalNewTab('reader')"
+                  title="Buka Portal Pembaca"
+                  class="p-2 rounded-xl bg-white hover:bg-burgundy hover:text-white border border-borderWarm text-ink transition"
+                >
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Link 2: Dapur Redaksi -->
+            <div class="p-3.5 rounded-2xl bg-burgundySoft/70 border border-burgundy/25 flex flex-col justify-between gap-2.5">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-burgundy">Link 2 &bull; Dapur Redaksi</span>
+                <p id="display-studio-url" class="text-xs font-mono text-inkMuted truncate max-w-[220px] mt-0.5">-</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button
+                  onclick="copyPortalLink('studio')"
+                  class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-burgundy hover:bg-burgundyHover text-white text-xs font-semibold transition"
+                >
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Salin Link Redaksi</span>
+                </button>
+                <button
+                  onclick="openPortalNewTab('studio')"
+                  title="Buka Dapur Redaksi"
+                  class="p-2 rounded-xl bg-white hover:bg-burgundy hover:text-white border border-burgundy/25 text-burgundy transition"
+                >
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible PIN Settings Bar -->
+        <div class="pt-4 border-t border-borderWarm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-xs text-inkMuted">
+            <i data-lucide="shield-check" class="w-4 h-4 text-burgundy"></i>
+            <span>Keamanan Studio: PIN aktif saat ini tersimpan di cloud redaksi.</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              id="new-pin-input"
+              type="password"
+              inputmode="numeric"
+              maxlength="8"
+              placeholder="PIN Baru (4-8 angka)"
+              class="px-3 py-1.5 text-xs bg-white border border-borderWarm rounded-xl focus:outline-none focus:border-burgundy w-40"
+            />
+            <button
+              type="button"
+              onclick="updateStudioPin()"
+              class="px-3.5 py-1.5 rounded-xl bg-ink hover:bg-burgundy text-paper text-xs font-semibold transition"
+            >
+              Ubah PIN
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editor & Live Preview Section -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Editor Form (7 Columns) -->
+        <div class="lg:col-span-7 bg-paper border border-borderWarm rounded-3xl p-5 sm:p-8 shadow-xs">
+          <div class="flex items-center justify-between border-b border-borderWarm pb-4 mb-6">
+            <div>
+              <span id="editor-mode-badge" class="text-xs font-bold uppercase tracking-wider text-burgundy">Edisi Baru</span>
+              <h2 id="editor-form-title" class="font-display font-bold text-2xl text-ink mt-0.5">Tulis Edisi Majalah</h2>
+            </div>
+            <button
+              id="reset-editor-btn"
+              type="button"
+              onclick="resetEditorForm()"
+              class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-paperWarm hover:bg-stone-200 text-ink transition"
+            >
+              + Buat Edisi Baru
+            </button>
+          </div>
+
+          <form id="magazine-editor-form" class="space-y-5">
+            <input type="hidden" id="edit-doc-id" value="" />
+
+            <!-- Issue Number & Rubrik -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-inkMuted mb-1.5">
+                  Nomor &amp; Label Edisi
+                </label>
+                <input
+                  id="input-issue-number"
+                  type="text"
+                  placeholder="Contoh: Vol. 01 • Edisi 04"
+                  value="Vol. 01 • Edisi 04"
+                  required
+                  class="w-full px-3.5 py-2.5 text-sm bg-white border border-borderWarm rounded-xl focus:outline-none focus:border-burgundy"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-inkMuted mb-1.5">
+                  Rubrik Majalah
+                </label>
+                <select
+                  id="input-category"
+                  class="w-full px-3.5 py-2.5 text-sm bg-white border border-borderWarm rounded-xl focus:outline-none focus:border-burgundy"
+                >
+                  <option value="Esai">Esai</option>
+                  <option value="Sastra">Sastra</option>
+                  <option value="Budaya">Budaya</option>
+                  <option value="Opini">Opini</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Title -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-inkMuted mb-1.5">
+                Judul Utama Edisi
+              </label>
+              <input
+                id="input-title"
+                type="text"
+                placeholder="Tuliskan judul majalah atau esai utama..."
+                required
+                class="w-full px-3.5 py-2.5 font-display text-lg font-bold bg-white border border-borderWarm rounded-xl focus:outline-none focus:border-burgundy"
+              />
+            </div>
+
+            <!-- Summary -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-inkMuted mb-1.5">
+                Subjudul / Ringkasan Pengantar
+              </label>
+              <textarea
+                id="input-summary"
+                rows="2"
+                placeholder="Ringkasan singkat yang tampil di sampul dan kartu edisi..."
+                required
+                class="w-full px-3.5 py-2.5 text-sm bg-white border border-borderWarm rounded-xl focus:outline-none focus:border-burgundy"
+              ></textarea>
+            </div>
+
+            <!-- Author & Estimated Read Time -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-inkMuted mb-1.5">
+                  Nama Penulis
+                </label>
+                <input
+                  id="input-author"
+                  type="text"
+                  value="Mas Fano"
+                  required
+                  class="w-full px-3.5 py-2.5 text-sm bg-white border border-borderWarm rounded-xl focus:outline-none focus:border-burgundy"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-inkMuted mb-1.5">
+                  Estimasi Waktu Baca (Otomatis)
+                </label>
+                <div id="auto-read-time-badge" class="px-3.5 py-2.5 text-sm bg-paperWarm border border-borderWarm rounded-xl text-inkMuted font-medium flex items-center gap-2">
+                  <i data-lucide="clock" class="w-4 h-4 text-burgundy"></i>
+                  <span>1 menit baca (0 kata)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cover Image Options: Gallery Upload (Auto-Compressed) + Presets + URL -->
+            <div class="p-4 rounded-2xl bg-paperWarm/70 border border-borderWarm space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-xs font-bold uppercase tracking-wider text-inkMuted">
+                  Sampul Majalah
+                </label>
+                <span class="text-[11px] text-burgundy font-medium">Kompresi Otomatis &le; 900px</span>
+              </div>
+
+              <!-- Upload from Mobile Gallery Button -->
+              <div class="flex flex-wrap items-center gap-2.5">
+                <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ink hover:bg-burgundy text-paper text-xs font-semibold cursor-pointer transition shadow-xs">
+                  <i data-lucide="image-plus" class="w-4 h-4"></i>
+                  <span>Pilih Foto dari Galeri HP</span>
+                  <input id="input-cover-file" type="file" accept="image/*" class="hidden" />
+                </label>
+
+                <button
+                  type="button"
+                  onclick="clearCoverSelection()"
+                  class="px-3 py-2.5 rounded-xl bg-white hover:bg-stone-100 border border-borderWarm text-xs font-medium text-inkMuted transition"
+                >
+                  Gunakan Sampul Tipografi
+                </button>
+              </div>
+
+              <!-- 4 Artistic Cover Presets -->
+              <div>
+                <p class="text-[11px] text-inkMuted font-medium mb-1.5">Atau pilih 4 preset sampul artistik:</p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <button
+                    type="button"
+                    onclick="applyCoverPreset('https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=900&q=80')"
+                    class="px-2.5 py-2 rounded-xl text-[11px] font-medium bg-white hover:bg-burgundySoft border border-borderWarm text-ink transition text-center"
+                  >
+                    1. Kertas &amp; Kopi
+                  </button>
+                  <button
+                    type="button"
+                    onclick="applyCoverPreset('https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=900&q=80')"
+                    class="px-2.5 py-2 rounded-xl text-[11px] font-medium bg-white hover:bg-burgundySoft border border-borderWarm text-ink transition text-center"
+                  >
+                    2. Pena &amp; Naskah
+                  </button>
+                  <button
+                    type="button"
+                    onclick="applyCoverPreset('https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=900&q=80')"
+                    class="px-2.5 py-2 rounded-xl text-[11px] font-medium bg-white hover:bg-burgundySoft border border-borderWarm text-ink transition text-center"
+                  >
+                    3. Pustaka Senja
+                  </button>
+                  <button
+                    type="button"
+                    onclick="applyCoverPreset('https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?auto=format&fit=crop&w=900&q=80')"
+                    class="px-2.5 py-2 rounded-xl text-[11px] font-medium bg-white hover:bg-burgundySoft border border-borderWarm text-ink transition text-center"
+                  >
+                    4. Arsip Klasik
+                  </button>
+                </div>
+              </div>
+
+              <!-- Hidden / Optional Direct URL field -->
+              <input
+                id="input-cover-data"
+                type="text"
+                placeholder="Atau tempel URL gambar langsung (opsional)..."
+                class="w-full px-3 py-2 text-xs bg-white border border-borderWarm rounded-xl focus:outline-none focus:border-burgundy"
+              />
+            </div>
+
+            <!-- Quick Formatting Toolbar & Manuscript Textarea -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label class="text-xs font-bold uppercase tracking-wider text-inkMuted">
+                  Naskah Majalah
+                </label>
+
+                <div class="flex flex-wrap items-center gap-1 bg-paperWarm p-1 rounded-xl border border-borderWarm">
+                  <button
+                    type="button"
+                    onclick="insertFormatting('subheading')"
+                    class="px-2.5 py-1 rounded-lg hover:bg-white text-xs font-semibold text-ink transition"
+                  >
+                    Subjudul
+                  </button>
+                  <button
+                    type="button"
+                    onclick="insertFormatting('bold')"
+                    class="px-2.5 py-1 rounded-lg hover:bg-white text-xs font-bold text-ink transition"
+                  >
+                    Tebal
+                  </button>
+                  <button
+                    type="button"
+                    onclick="insertFormatting('italic')"
+                    class="px-2.5 py-1 rounded-lg hover:bg-white text-xs italic font-serif text-ink transition"
+                  >
+                    Miring
+                  </button>
+                  <button
+                    type="button"
+                    onclick="insertFormatting('quote')"
+                    class="px-2.5 py-1 rounded-lg hover:bg-white text-xs font-semibold text-burgundy transition"
+                  >
+                    &ldquo;Kutipan&rdquo;
+                  </button>
+                  <button
+                    type="button"
+                    onclick="insertFormatting('divider')"
+                    class="px-2.5 py-1 rounded-lg hover:bg-white text-xs font-medium text-inkMuted transition"
+                  >
+                    Pemisah Bab
+                  </button>
+                </div>
+              </div>
+
+              <textarea
+                id="input-content"
+                rows="12"
+                placeholder="Tuliskan naskah esai, cerpen, atau catatan budaya Mas Fano di sini...&#10;&#10;Gunakan tombol format di atas untuk menambahkan Subjudul, Kutipan Blok, atau Pemisah Bab."
+                required
+                class="w-full px-4 py-3.5 font-serif text-sm leading-relaxed bg-white border border-borderWarm rounded-2xl focus:outline-none focus:border-burgundy"
+              ></textarea>
+            </div>
+
+            <!-- Featured Toggle & Publish Submit -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-borderWarm">
+              <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                <input
+                  id="input-featured"
+                  type="checkbox"
+                  class="w-4 h-4 rounded accent-[#8B2635]"
+                />
+                <span class="text-sm font-semibold text-ink">Jadikan Edisi Utama (Sorotan Hero)</span>
+              </label>
+
+              <button
+                id="publish-submit-btn"
+                type="submit"
+                class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-burgundy hover:bg-burgundyHover text-paper font-semibold text-sm transition shadow-md"
+              >
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span id="publish-btn-label">Terbitkan ke PenaSpace</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Live Preview Panel (5 Columns with Mobile Tabs) -->
+        <div class="lg:col-span-5 lg:sticky lg:top-24 bg-paper border border-borderWarm rounded-3xl p-5 sm:p-6 shadow-xs">
+          <div class="flex items-center justify-between border-b border-borderWarm pb-3 mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-burgundy flex items-center gap-1.5">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              Pratinjau Langsung
+            </span>
+            <div class="flex items-center bg-paperWarm p-1 rounded-xl border border-borderWarm">
+              <button
+                type="button"
+                onclick="switchPreviewTab('cover')"
+                id="tab-preview-cover"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-ink shadow-xs transition"
+              >
+                Sampul
+              </button>
+              <button
+                type="button"
+                onclick="switchPreviewTab('article')"
+                id="tab-preview-article"
+                class="px-2.5 py-1 rounded-lg text-xs font-medium text-inkMuted transition"
+              >
+                Isi Naskah
+              </button>
+            </div>
+          </div>
+
+          <!-- Preview Cover View -->
+          <div id="preview-pane-cover" class="py-2">
+            <div id="live-cover-preview" class="max-w-[250px] mx-auto"></div>
+            <p class="text-[11px] text-center text-inkMuted mt-4">
+              Tampilan sampul edisi di rak majalah Portal Pembaca
+            </p>
+          </div>
+
+          <!-- Preview Article View -->
+          <div id="preview-pane-article" class="hidden">
+            <div id="live-prose-preview" class="editorial-prose font-serif text-sm text-ink max-h-[420px] overflow-y-auto pr-2 leading-relaxed">
+              <p class="italic text-stone-400">Pratinjau isi naskah akan muncul saat Mas Fano mulai mengetik...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Published Editions Management Table/List -->
+      <section class="bg-paper border border-borderWarm rounded-3xl p-5 sm:p-8 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-borderWarm pb-4 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-burgundy">Arsip Cloud Firebase</span>
+            <h2 class="font-display font-bold text-2xl text-ink mt-0.5">Daftar Seluruh Edisi</h2>
+          </div>
+          <span id="studio-total-count" class="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-paperWarm text-inkMuted self-start sm:self-auto">
+            0 Edisi Tersimpan
+          </span>
+        </div>
+
+        <div id="studio-issues-list" class="space-y-3"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FIREBASE REALTIME DATABASE & APPLICATION LOGIC                        -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      push,
+      set,
+      update,
+      remove,
+      get
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // =========================================================================
+    // 1. KONFIGURASI FIREBASE REALTIME DATABASE (TERTANAM PERMANEN)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCQNnpH_LSQC7aUGSNEVaDlOnDBI-kjoGY",
+      authDomain: "penaspace-47c74.firebaseapp.com",
+      databaseURL: "https://penaspace-47c74-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "penaspace-47c74",
+      storageBucket: "penaspace-47c74.firebasestorage.app",
+      messagingSenderId: "962177884098",
+      appId: "1:962177884098:web:7ac26d974753ef2a24005b",
+      measurementId: "G-DSJ6ET3YNB"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const editionsRef = ref(db, 'penaspace/editions');
+    const settingsRef = ref(db, 'penaspace/settings');
+
+    // =========================================================================
+    // 2. STATE APLIKASI & 3 CONTOH EDISI PERDANA
+    // =========================================================================
+    const CATEGORIES = ['Semua', 'Esai', 'Sastra', 'Budaya', 'Opini'];
+
+    const state = {
+      editions: [],
+      selectedCategory: 'Semua',
+      searchQuery: '',
+      activeReaderEditionId: null,
+      readerFontSize: 'md',
+      studioPin: '1234',
+      isStudioAuthenticated: sessionStorage.getItem('penaspace_fano_auth') === 'true',
+      dbConnected: false,
+      permissionDenied: false,
+      seedAttempted: false
+    };
+
+    const INITIAL_SEED_EDITIONS = [
+      {
+        issueNumber: 'Vol. 01 • Edisi 03',
+        title: 'Merawat Ingatan di Tengah Bisingnya Kota Digital',
+        summary: 'Sebuah perenungan tentang bagaimana catatan tangan, majalah sastra, dan ruang sunyi menjaga kewarasan manusia modern.',
+        category: 'Esai',
+        author: 'Mas Fano',
+        coverUrl: 'https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=900&q=80',
+        isFeatured: true,
+        publishedAt: '24 November 2026',
+        createdAt: Date.now() - 1000 * 60 * 60 * 2,
+        content: `Setiap pagi sebelum layar gawai menyala, ada jeda sepuluh menit yang selalu saya pertahankan: menyeduh kopi tubruk tanpa gula dan membuka buku catatan bersampul kain. Di sana, kalimat-kalimat lahir tanpa tergesa oleh algoritma.\n\n## Mengapa Kita Kehilangan Jeda?\n\nHari-hari ini, informasi mengalir seperti air bah. Kita membaca puluhan judul berita dalam lima menit, namun kerap lupa apa yang baru saja kita resapi. Majalah digital ini hadir justru untuk melawan arus ketergesaan itu.\n\n> "Menulis bukan sekadar memindahkan suara ke dalam aksara, melainkan upaya mengikat waktu agar makna tidak menguap begitu saja."\n\nKetika sebuah gagasan ditata layaknya lembaran majalah, pembaca diajak duduk sejenak. Ada awal, ada jeda napas di antara paragraf, dan ada ruang bagi imajinasi untuk ikut bekerja.\n\n---\n\n## Kembali ke Ruang Sunyi\n\nSemoga **PenaSpace** menjadi beranda kecil yang hangat—tempat di mana kita bisa berdialog pelan-pelan tentang hidup, buku, dan hal-hal sederhana yang sering terlewatkan.`
+      },
+      {
+        issueNumber: 'Vol. 01 • Edisi 02',
+        title: 'Surat-Surat dari Stasiun Kota Lama',
+        summary: 'Cerita pendek tentang perjumpaan dua sahabat lama di peron kereta senja yang membawa kembali kenangan masa kuliah.',
+        category: 'Sastra',
+        author: 'Mas Fano',
+        coverUrl: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=900&q=80',
+        isFeatured: false,
+        publishedAt: '12 November 2026',
+        createdAt: Date.now() - 1000 * 60 * 60 * 48,
+        content: `Hujan rintik baru saja reda ketika kereta ekspres sore merapat di peron dua. Aroma tanah basah bercampur bau asap lokomotif dan gorengan hangat dari kios ujung stasiun.\n\nArka berdiri di dekat tiang besi tua, memegang map cokelat berisi naskah puisi yang belum sempat ia kirimkan ke penerbit mana pun.\n\n> "Kita sering mengira jarak diukur dengan kilometer, padahal ia diukur dari seberapa lama kita menunda menyapa."\n\nDi bangku panjang kayu jati itu, waktu seakan mundur sepuluh tahun. Tidak ada pertanyaan tentang jabatan atau pencapaian; yang ada hanya tawa ringan mengenang mesin tik pinjaman dan diskusi sastra hingga larut malam.`
+      },
+      {
+        issueNumber: 'Vol. 01 • Edisi Perdana',
+        title: 'Arsitektur Warung Kopi dan Demokrasi Warga',
+        summary: 'Membaca ulang peran kedai kopi kampung sebagai ruang publik paling jujur tempat berbagai lapisan masyarakat bertukar pikiran.',
+        category: 'Budaya',
+        author: 'Mas Fano',
+        coverUrl: '',
+        isFeatured: false,
+        publishedAt: '01 November 2026',
+        createdAt: Date.now() - 1000 * 60 * 60 * 96,
+        content: `Jauh sebelum ruang diskusi modern bermunculan dengan pendingin ruangan dan proyektor, warga kita telah memiliki parlemen paling cair di sudut-sudut jalan: warung kopi.\n\n## Meja Kayu Tanpa Sekat\n\nDi atas meja kayu sederhana itu, tukang becak, guru sekolah, mahasiswa, hingga pensiunan duduk sejajar. Tidak ada moderator, namun setiap orang tahu kapan harus berbicara dan kapan menyimak.\n\n> "Kebudayaan tumbuh subur bukan di menara gading, melainkan di tempat-tempat di mana manusia saling mendengar tanpa prasangka."\n\nDari obrolan ringan soal harga beras hingga perdebatan hangat tentang arah pembangunan kota, warung kopi mengajarkan kita seni bersepakat dalam perbedaan.`
+      }
+    ];
+
+    // =========================================================================
+    // 3. UTILITAS PEMBANTU (Kompresi Gambar Canvas, Format Naskah, Waktu Baca)
+    // =========================================================================
+    function getWordCountAndReadTime(text) {
+      const words = (text || '').trim().split(/\s+/).filter(Boolean).length;
+      const minutes = Math.max(1, Math.ceil(words / 180));
+      return { words, minutes, label: `${minutes} mnt baca` };
+    }
+
+    function escapeHtml(str) {
+      return (str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatInlineMarkup(text) {
+      return text
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>');
+    }
+
+    function renderEditorialBody(rawText) {
+      if (!rawText) return '';
+      return rawText.split(/\n\n+/).map(block => {
+        const trimmed = block.trim();
+        if (!trimmed) return '';
+        if (trimmed === '---') return '<hr />';
+        if (trimmed.startsWith('## ')) {
+          return `<h2>${formatInlineMarkup(escapeHtml(trimmed.slice(3)))}</h2>`;
+        }
+        if (trimmed.startsWith('> ')) {
+          const quoteLines = trimmed.replace(/^>\s?/gm, '');
+          return `<blockquote>${formatInlineMarkup(escapeHtml(quoteLines))}</blockquote>`;
+        }
+        return `<p>${formatInlineMarkup(escapeHtml(trimmed)).replace(/\n/g, '<br/>')}</p>`;
+      }).join('');
+    }
+
+    // Kompresi gambar dari galeri HP via HTML5 Canvas (maks lebar 900px, JPEG 0.78)
+    function compressImageFile(file, maxWidth = 900, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve(compressedDataUrl);
+          };
+          img.onerror = () => reject(new Error('Gagal memproses gambar.'));
+          img.src = event.target.result;
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Generator Sampul Majalah (Foto atau Tipografi Klasik Otomatis)
+    function buildMagazineCoverHTML(ed, size = 'card') {
+      const issue = escapeHtml(ed.issueNumber || 'Vol. 01');
+      const category = escapeHtml(ed.category || 'Esai');
+      const title = escapeHtml(ed.title || 'Judul Edisi PenaSpace');
+      const author = escapeHtml(ed.author || 'Mas Fano');
+      const hasCover = ed.coverUrl && ed.coverUrl.trim().length > 10;
+
+      const themes = {
+        'Esai': { bg: 'from-[#292524] via-[#1C1917] to-[#44403C]', accent: 'text-amber-300', line: 'border-amber-400/35' },
+        'Sastra': { bg: 'from-[#4A1C24] via-[#2B1116] to-[#6B2732]', accent: 'text-rose-200', line: 'border-rose-300/35' },
+        'Budaya': { bg: 'from-[#2C241E] via-[#1B1612] to-[#4A3B30]', accent: 'text-amber-200', line: 'border-amber-300/35' },
+        'Opini': { bg: 'from-[#1F2937] via-[#111827] to-[#374151]', accent: 'text-rose-300', line: 'border-rose-300/35' }
+      };
+      const t = themes[ed.category] || themes['Esai'];
+
+      if (hasCover) {
+        return `
+          <div class="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-stone-900 magazine-cover-shadow select-none group">
+            <img
+              src="${escapeHtml(ed.coverUrl.trim())}"
+              alt="${title}"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+              class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500"
+            />
+            <div class="hidden absolute inset-0 bg-gradient-to-br ${t.bg}"></div>
+
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/60 p-4 sm:p-5 flex flex-col justify-between text-white">
+              <div class="flex items-center justify-between border-b border-white/25 pb-2">
+                <span class="font-display font-bold tracking-wider text-xs uppercase">PenaSpace</span>
+                <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-burgundy text-white">${issue}</span>
+              </div>
+              <div>
+                <span class="inline-block text-[10px] uppercase tracking-widest text-rose-200 font-bold mb-1">${category}</span>
+                <h4 class="font-display font-bold ${size === 'hero' ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'} leading-snug line-clamp-3">
+                  ${title}
+                </h4>
+                <p class="text-[10px] text-white/80 mt-2">Karya ${author}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-gradient-to-br ${t.bg} magazine-cover-shadow p-5 flex flex-col justify-between text-paper select-none">
+          <div class="border-b ${t.line} pb-2.5 flex items-center justify-between">
+            <span class="font-display font-extrabold tracking-widest text-xs uppercase">PenaSpace</span>
+            <span class="text-[10px] font-mono uppercase ${t.accent}">${issue}</span>
+          </div>
+
+          <div class="my-auto py-3">
+            <span class="inline-block text-[10px] uppercase tracking-[0.2em] ${t.accent} font-bold mb-2">
+              Rubrik ${category}
+            </span>
+            <h4 class="font-display font-bold ${size === 'hero' ? 'text-2xl' : 'text-lg'} leading-snug text-white line-clamp-4">
+              ${title}
+            </h4>
+            <div class="w-10 h-0.5 bg-burgundy mt-3"></div>
+          </div>
+
+          <div class="border-t ${t.line} pt-2.5 flex items-center justify-between text-[10px] text-stone-300">
+            <span>Karya ${author}</span>
+            <span class="uppercase tracking-wider">Arsip Digital</span>
+          </div>
+        </div>
+      `;
+    }
+
+    window.showToast = function (message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error' ? 'bg-red-900 text-white' : 'bg-ink text-paper';
+      const iconName = type === 'error' ? 'alert-circle' : 'check-circle-2';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium ${bgClass} fade-in max-w-sm`;
+      toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 text-rose-300 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    };
+
+    function showConfirmDialog(title, message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirm-modal');
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        const okBtn = document.getElementById('confirm-ok-btn');
+        const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+        const cleanup = (res) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(res);
+        };
+
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+      });
+    }
+
+    function copyTextToClipboard(text, successMsg = 'Tautan berhasil disalin!') {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Gagal menyalin tautan.', 'error');
+      }
+      document.body.removeChild(temp);
+    }
+
+    // =========================================================================
+    // 4. STATUS KONEKSI FIREBASE REALTIME DATABASE
+    // =========================================================================
+    function updateDatabaseStatusUI(status, detailMsg = '') {
+      const publicDot = document.getElementById('public-sync-dot');
+      const publicLabel = document.getElementById('public-sync-label');
+      const publicWarn = document.getElementById('public-db-warning');
+
+      const studioDot = document.getElementById('studio-db-dot');
+      const studioText = document.getElementById('studio-db-text');
+      const studioAlert = document.getElementById('studio-permission-alert');
+
+      if (status === 'connected') {
+        state.dbConnected = true;
+        state.permissionDenied = false;
+
+        publicDot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-600';
+        publicLabel.textContent = 'Cloud Aktif • Real-Time';
+        publicWarn.classList.add('hidden');
+
+        studioDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        studioText.textContent = 'Cloud Aktif';
+        studioText.className = 'text-emerald-300';
+        studioAlert.classList.add('hidden');
+      } else if (status === 'permission_denied') {
+        state.dbConnected = false;
+        state.permissionDenied = true;
+
+        publicDot.className = 'inline-block w-2 h-2 rounded-full bg-red-600';
+        publicLabel.textContent = 'Rules Terkunci';
+        publicWarn.classList.remove('hidden');
+
+        studioDot.className = 'w-2 h-2 rounded-full bg-red-500 animate-ping';
+        studioText.textContent = 'Rules Terkunci!';
+        studioText.className = 'text-red-300';
+        studioAlert.classList.remove('hidden');
+      } else {
+        publicDot.className = 'inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+        publicLabel.textContent = detailMsg || 'Menghubungkan...';
+
+        studioDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        studioText.textContent = detailMsg || 'Menghubungkan...';
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 5. ROUTER 2 LINK (`#/` vs `#/dapur-fano`)
+    // =========================================================================
+    function getBaseUrl() {
+      return window.location.href.split('#')[0];
+    }
+
+    window.navigateTo = function (hashRoute) {
+      window.location.hash = hashRoute;
+      handleRouteChange();
+    };
+
+    function handleRouteChange() {
+      const hash = window.location.hash || '#/';
+      const readerPortal = document.getElementById('reader-portal');
+      const studioPortal = document.getElementById('studio-portal');
+
+      if (hash.startsWith('#/dapur-fano')) {
+        readerPortal.classList.add('hidden');
+        studioPortal.classList.remove('hidden');
+        closeMagazineReader(false);
+        updateStudioLinkDisplays();
+        renderStudioAuthView();
+      } else {
+        studioPortal.classList.add('hidden');
+        readerPortal.classList.remove('hidden');
+
+        if (hash.startsWith('#/baca/')) {
+          const edId = hash.replace('#/baca/', '').trim();
+          if (edId && state.editions.length > 0) {
+            openMagazineReader(edId, false);
+          }
+        } else {
+          closeMagazineReader(false);
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener('hashchange', handleRouteChange);
+
+    // =========================================================================
+    // 6. LINK 1: RENDER PORTAL PUBLIK PEMBACA
+    // =========================================================================
+    function renderCategoryTabs() {
+      const container = document.getElementById('category-tabs');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = state.selectedCategory === cat;
+        return `
+          <button
+            onclick="selectCategory('${cat}')"
+            class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+              isActive
+                ? 'bg-burgundy text-paper shadow-xs'
+                : 'text-inkMuted hover:text-ink hover:bg-paperWarm'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.selectCategory = function (cat) {
+      state.selectedCategory = cat;
+      renderCategoryTabs();
+      renderPublicPortal();
+    };
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value.toLowerCase().trim();
+      renderPublicPortal();
+    });
+
+    function renderPublicPortal() {
+      document.getElementById('reader-loading').classList.add('hidden');
+      const heroEl = document.getElementById('hero-featured-section');
+      const shelfEl = document.getElementById('shelf-section');
+      const gridEl = document.getElementById('magazine-grid');
+      const emptyEl = document.getElementById('shelf-empty');
+
+      shelfEl.classList.remove('hidden');
+
+      const sorted = [...state.editions].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const featuredEd = sorted.find(e => e.isFeatured) || sorted[0];
+      const showHero = featuredEd && state.selectedCategory === 'Semua' && !state.searchQuery;
+
+      if (showHero) {
+        const rt = getWordCountAndReadTime(featuredEd.content);
+        heroEl.classList.remove('hidden');
+        heroEl.innerHTML = `
+          <div class="bg-paperWarm/80 border border-borderWarm rounded-3xl p-6 sm:p-10 lg:p-12 shadow-xs">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div class="lg:col-span-4 max-w-[270px] sm:max-w-[300px] mx-auto w-full cursor-pointer" onclick="openMagazineReader('${featuredEd.id}')">
+                ${buildMagazineCoverHTML(featuredEd, 'hero')}
+              </div>
+
+              <div class="lg:col-span-8 space-y-5">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="px-3 py-1 rounded-full bg-burgundy text-white font-bold uppercase tracking-wider">
+                    Edisi Utama
+                  </span>
+                  <span class="px-3 py-1 rounded-full bg-white border border-borderWarm font-mono font-semibold text-ink">
+                    ${escapeHtml(featuredEd.issueNumber || 'Vol. 01')}
+                  </span>
+                  <span class="text-inkMuted">&bull;</span>
+                  <span class="font-bold text-burgundy">${escapeHtml(featuredEd.category || 'Esai')}</span>
+                </div>
+
+                <h1
+                  onclick="openMagazineReader('${featuredEd.id}')"
+                  class="font-display font-bold text-3xl sm:text-4xl lg:text-[42px] text-ink leading-[1.16] cursor-pointer hover:text-burgundy transition-colors"
+                >
+                  ${escapeHtml(featuredEd.title)}
+                </h1>
+
+                <p class="font-serif text-base sm:text-lg text-inkMuted leading-relaxed">
+                  ${escapeHtml(featuredEd.summary)}
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3.5 pt-1 text-xs text-inkMuted">
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-full bg-burgundy text-paper flex items-center justify-center font-display font-bold text-xs">
+                      ${escapeHtml((featuredEd.author || 'F')[0].toUpperCase())}
+                    </div>
+                    <span class="font-bold text-ink">${escapeHtml(featuredEd.author || 'Mas Fano')}</span>
+                  </div>
+                  <span>&bull;</span>
+                  <span>${escapeHtml(featuredEd.publishedAt || '')}</span>
+                  <span>&bull;</span>
+                  <span class="inline-flex items-center gap-1">
+                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                    ${rt.label}
+                  </span>
+                </div>
+
+                <div class="pt-3 flex flex-wrap items-center gap-3">
+                  <button
+                    onclick="openMagazineReader('${featuredEd.id}')"
+                    class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-burgundy hover:bg-burgundyHover text-paper font-semibold text-sm transition shadow-md"
+                  >
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span>Baca Edisi Ini</span>
+                  </button>
+                  <button
+                    onclick="shareEditionById('${featuredEd.id}')"
+                    class="inline-flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-white hover:bg-paperWarm border border-borderWarm text-ink font-semibold text-sm transition"
+                  >
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <span>Bagikan</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        heroEl.classList.add('hidden');
+      }
+
+      const filtered = sorted.filter(ed => {
+        const matchesCat = state.selectedCategory === 'Semua' || ed.category === state.selectedCategory;
+        const q = state.searchQuery;
+        const matchesQuery = !q ||
+          (ed.title || '').toLowerCase().includes(q) ||
+          (ed.summary || '').toLowerCase().includes(q) ||
+          (ed.issueNumber || '').toLowerCase().includes(q) ||
+          (ed.content || '').toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+
+      document.getElementById('shelf-heading').textContent =
+        state.selectedCategory === 'Semua'
+          ? 'Rak Majalah & Tulisan Pilihan'
+          : `Rubrik ${state.selectedCategory}`;
+      document.getElementById('shelf-count').textContent = `Menampilkan ${filtered.length} edisi`;
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        gridEl.innerHTML = filtered.map(ed => {
+          const rt = getWordCountAndReadTime(ed.content);
+          return `
+            <article class="group bg-white/85 hover:bg-white border border-borderWarm rounded-3xl p-5 flex flex-col justify-between transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+              <div>
+                <div onclick="openMagazineReader('${ed.id}')" class="cursor-pointer mb-5">
+                  ${buildMagazineCoverHTML(ed, 'card')}
+                </div>
+
+                <div class="flex items-center justify-between text-xs mb-2">
+                  <span class="font-bold uppercase tracking-wider text-burgundy">${escapeHtml(ed.category || 'Esai')}</span>
+                  <span class="text-inkMuted">${rt.label}</span>
+                </div>
+
+                <h3
+                  onclick="openMagazineReader('${ed.id}')"
+                  class="font-display font-bold text-xl text-ink group-hover:text-burgundy transition-colors leading-snug cursor-pointer mb-2.5"
+                >
+                  ${escapeHtml(ed.title)}
+                </h3>
+
+                <p class="text-sm text-inkMuted line-clamp-3 leading-relaxed mb-5">
+                  ${escapeHtml(ed.summary)}
+                </p>
+              </div>
+
+              <div class="pt-4 border-t border-borderWarm/80 flex items-center justify-between">
+                <span class="text-xs text-inkMuted">${escapeHtml(ed.publishedAt || '')}</span>
+                <button
+                  onclick="openMagazineReader('${ed.id}')"
+                  class="inline-flex items-center gap-1.5 text-xs font-bold text-ink group-hover:text-burgundy transition"
+                >
+                  <span>Baca Edisi</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 7. MODE BACA MAJALAH (FULL-SCREEN READER)
+    // =========================================================================
+    window.openMagazineReader = function (edId, updateHash = true) {
+      const ed = state.editions.find(item => item.id === edId);
+      if (!ed) return;
+
+      state.activeReaderEditionId = edId;
+      if (updateHash) {
+        history.replaceState(null, '', `#/baca/${edId}`);
+      }
+
+      const modal = document.getElementById('magazine-reader-modal');
+      const bodyEl = document.getElementById('reader-article-body');
+      const rt = getWordCountAndReadTime(ed.content);
+
+      document.getElementById('reader-nav-issue').textContent = ed.issueNumber || 'Vol. 01';
+      document.getElementById('reader-nav-title').textContent = ed.title;
+
+      const fontSizeClass = {
+        sm: 'text-base',
+        md: 'text-lg sm:text-[19px]',
+        lg: 'text-xl sm:text-[22px]'
+      }[state.readerFontSize];
+
+      bodyEl.innerHTML = `
+        <header class="text-center border-b border-borderWarm pb-8 mb-10">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-burgundySoft text-burgundy text-xs font-bold uppercase tracking-widest mb-4">
+            <span>${escapeHtml(ed.issueNumber || 'Vol. 01')}</span>
+            <span>&bull;</span>
+            <span>${escapeHtml(ed.category || 'Esai')}</span>
+          </div>
+
+          <h1 class="font-display font-bold text-3xl sm:text-5xl text-ink leading-[1.16] mb-5">
+            ${escapeHtml(ed.title)}
+          </h1>
+
+          <p class="font-serif italic text-base sm:text-xl text-inkMuted max-w-2xl mx-auto leading-relaxed mb-7">
+            ${escapeHtml(ed.summary)}
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 text-xs text-inkMuted">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-full bg-burgundy text-paper flex items-center justify-center font-display font-bold text-sm">
+                ${escapeHtml((ed.author || 'F')[0].toUpperCase())}
+              </div>
+              <div class="text-left">
+                <p class="font-bold text-ink">${escapeHtml(ed.author || 'Mas Fano')}</p>
+                <p class="text-[11px] text-inkMuted">Redaksi PenaSpace</p>
+              </div>
+            </div>
+            <span class="hidden sm:inline">&bull;</span>
+            <span>${escapeHtml(ed.publishedAt || '')}</span>
+            <span>&bull;</span>
+            <span>${rt.label}</span>
+          </div>
+        </header>
+
+        ${ed.coverUrl ? `
+          <figure class="mb-10">
+            <img
+              src="${escapeHtml(ed.coverUrl)}"
+              alt="${escapeHtml(ed.title)}"
+              onerror="this.parentElement.style.display='none'"
+              class="w-full max-h-[440px] object-cover rounded-3xl shadow-md"
+            />
+          </figure>
+        ` : ''}
+
+        <div id="reader-prose-content" class="editorial-prose font-serif ${fontSizeClass} text-ink editorial-dropcap">
+          ${renderEditorialBody(ed.content)}
+        </div>
+
+        <footer class="mt-14 pt-8 border-t border-borderWarm flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-center sm:text-left">
+            <p class="font-display font-bold text-lg text-ink">Terima kasih telah membaca PenaSpace</p>
+            <p class="text-xs text-inkMuted mt-0.5">Karya ${escapeHtml(ed.author || 'Mas Fano')} &bull; ${escapeHtml(ed.issueNumber || '')}</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button
+              onclick="shareCurrentMagazine()"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-paperWarm hover:bg-burgundySoft text-ink text-xs font-bold transition"
+            >
+              <i data-lucide="share-2" class="w-4 h-4 text-burgundy"></i>
+              <span>Salin Tautan Bacaan</span>
+            </button>
+            <button
+              onclick="closeMagazineReader()"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-burgundy hover:bg-burgundyHover text-paper text-xs font-bold transition"
+            >
+              <span>Edisi Lainnya</span>
+            </button>
+          </div>
+        </footer>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.scrollTop = 0;
+      document.body.style.overflow = 'hidden';
+      updateReaderFontButtons();
+      lucide.createIcons();
+    };
+
+    window.closeMagazineReader = function (updateHash = true) {
+      const modal = document.getElementById('magazine-reader-modal');
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+      state.activeReaderEditionId = null;
+      if (updateHash && window.location.hash.startsWith('#/baca/')) {
+        history.replaceState(null, '', '#/');
+      }
+    };
+
+    window.setReaderFontSize = function (size) {
+      state.readerFontSize = size;
+      const prose = document.getElementById('reader-prose-content');
+      if (prose) {
+        prose.classList.remove('text-base', 'text-lg', 'sm:text-[19px]', 'text-xl', 'sm:text-[22px]');
+        if (size === 'sm') prose.classList.add('text-base');
+        if (size === 'md') prose.classList.add('text-lg', 'sm:text-[19px]');
+        if (size === 'lg') prose.classList.add('text-xl', 'sm:text-[22px]');
+      }
+      updateReaderFontButtons();
+    };
+
+    function updateReaderFontButtons() {
+      document.querySelectorAll('.font-size-btn').forEach(btn => {
+        if (btn.dataset.font === state.readerFontSize) {
+          btn.classList.add('bg-white', 'text-ink', 'shadow-xs', 'font-semibold');
+        } else {
+          btn.classList.remove('bg-white', 'text-ink', 'shadow-xs', 'font-semibold');
+        }
+      });
+    }
+
+    document.getElementById('magazine-reader-modal').addEventListener('scroll', function () {
+      const scrollTop = this.scrollTop;
+      const scrollHeight = this.scrollHeight - this.clientHeight;
+      const pct = scrollHeight > 0 ? Math.min(100, Math.round((scrollTop / scrollHeight) * 100)) : 0;
+      document.getElementById('reading-progress-bar').style.width = `${pct}%`;
+    });
+
+    window.shareCurrentMagazine = function () {
+      if (!state.activeReaderEditionId) return;
+      shareEditionById(state.activeReaderEditionId);
+    };
+
+    window.shareEditionById = function (edId) {
+      const shareUrl = `${getBaseUrl()}#/baca/${edId}`;
+      copyTextToClipboard(shareUrl, 'Tautan edisi disalin! Siap dibagikan ke pembaca.');
+    };
+
+    // =========================================================================
+    // 8. LINK 2: DAPUR REDAKSI / STUDIO PENULIS MAS FANO (`#/dapur-fano`)
+    // =========================================================================
+    function renderStudioAuthView() {
+      const pinGate = document.getElementById('studio-pin-gate');
+      const workspace = document.getElementById('studio-workspace');
+      const logoutBtn = document.getElementById('studio-logout-btn');
+
+      if (state.isStudioAuthenticated) {
+        pinGate.classList.add('hidden');
+        workspace.classList.remove('hidden');
+        logoutBtn.classList.remove('hidden');
+        updateLivePreview();
+        renderStudioEditionsList();
+      } else {
+        pinGate.classList.remove('hidden');
+        workspace.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    document.getElementById('pin-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = document.getElementById('pin-input').value.trim();
+      const errorEl = document.getElementById('pin-error');
+
+      if (entered === state.studioPin) {
+        state.isStudioAuthenticated = true;
+        sessionStorage.setItem('penaspace_fano_auth', 'true');
+        errorEl.classList.add('hidden');
+        document.getElementById('pin-input').value = '';
+        showToast('Selamat datang di Meja Redaksi, Mas Fano!');
+        renderStudioAuthView();
+      } else {
+        errorEl.classList.remove('hidden');
+      }
+    });
+
+    window.logoutStudio = function () {
+      state.isStudioAuthenticated = false;
+      sessionStorage.removeItem('penaspace_fano_auth');
+      showToast('Dapur Redaksi dikunci.');
+      renderStudioAuthView();
+    };
+
+    window.updateStudioPin = async function () {
+      const newPin = document.getElementById('new-pin-input').value.trim();
+      if (newPin.length < 4) {
+        showToast('PIN baru minimal 4 angka.', 'error');
+        return;
+      }
+      try {
+        await update(settingsRef, { studioPin: newPin });
+        state.studioPin = newPin;
+        document.getElementById('new-pin-input').value = '';
+        showToast('PIN Redaksi berhasil diperbarui di Cloud!');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal mengubah PIN. Periksa koneksi/Rules Firebase.', 'error');
+      }
+    };
+
+    function updateStudioLinkDisplays() {
+      const base = getBaseUrl();
+      document.getElementById('display-reader-url').textContent = base;
+      document.getElementById('display-studio-url').textContent = `${base}#/dapur-fano`;
+    }
+
+    window.copyPortalLink = function (portalType) {
+      const base = getBaseUrl();
+      if (portalType === 'studio') {
+        copyTextToClipboard(`${base}#/dapur-fano`, 'Link Dapur Redaksi Mas Fano disalin!');
+      } else {
+        copyTextToClipboard(base, 'Link Portal Pembaca disalin! Siap dibagikan ke publik.');
+      }
+    };
+
+    window.openPortalNewTab = function (portalType) {
+      const base = getBaseUrl();
+      const url = portalType === 'studio' ? `${base}#/dapur-fano` : base;
+      window.open(url, '_blank', 'noopener');
+    };
+
+    // Gallery File Input with Automatic Canvas Compression
+    document.getElementById('input-cover-file').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      showToast('Mengompresi gambar sampul agar ringan...');
+      try {
+        const compressedBase64 = await compressImageFile(file, 900, 0.78);
+        document.getElementById('input-cover-data').value = compressedBase64;
+        updateLivePreview();
+        showToast('Foto sampul siap digunakan!');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal memproses foto dari galeri.', 'error');
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    window.applyCoverPreset = function (url) {
+      document.getElementById('input-cover-data').value = url;
+      updateLivePreview();
+    };
+
+    window.clearCoverSelection = function () {
+      document.getElementById('input-cover-data').value = '';
+      updateLivePreview();
+      showToast('Menggunakan sampul tipografi otomatis.');
+    };
+
+    // Formatting Toolbar
+    window.insertFormatting = function (type) {
+      const textarea = document.getElementById('input-content');
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const selected = textarea.value.substring(start, end);
+      let insertStr = '';
+
+      if (type === 'bold') {
+        insertStr = `**${selected || 'teks tebal'}**`;
+      } else if (type === 'italic') {
+        insertStr = `*${selected || 'teks miring'}*`;
+      } else if (type === 'subheading') {
+        insertStr = `\n\n## ${selected || 'Subjudul Bagian Baru'}\n\n`;
+      } else if (type === 'quote') {
+        insertStr = `\n\n> "${selected || 'Tuliskan kutipan bermakna di sini...'}"\n\n`;
+      } else if (type === 'divider') {
+        insertStr = `\n\n---\n\n`;
+      }
+
+      textarea.setRangeText(insertStr, start, end, 'end');
+      textarea.focus();
+      updateLivePreview();
+    };
+
+    // Live Preview Tabs (Cover vs Article)
+    window.switchPreviewTab = function (tab) {
+      const coverPane = document.getElementById('preview-pane-cover');
+      const articlePane = document.getElementById('preview-pane-article');
+      const btnCover = document.getElementById('tab-preview-cover');
+      const btnArticle = document.getElementById('tab-preview-article');
+
+      if (tab === 'cover') {
+        coverPane.classList.remove('hidden');
+        articlePane.classList.add('hidden');
+        btnCover.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-ink shadow-xs transition';
+        btnArticle.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-inkMuted transition';
+      } else {
+        coverPane.classList.add('hidden');
+        articlePane.classList.remove('hidden');
+        btnArticle.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-ink shadow-xs transition';
+        btnCover.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-inkMuted transition';
+      }
+    };
+
+    function updateLivePreview() {
+      const contentVal = document.getElementById('input-content').value;
+      const rt = getWordCountAndReadTime(contentVal);
+      document.getElementById('auto-read-time-badge').innerHTML = `
+        <i data-lucide="clock" class="w-4 h-4 text-burgundy"></i>
+        <span>${rt.minutes} menit baca (${rt.words} kata)</span>
+      `;
+
+      const draftEdition = {
+        issueNumber: document.getElementById('input-issue-number').value || 'Vol. 01',
+        category: document.getElementById('input-category').value || 'Esai',
+        title: document.getElementById('input-title').value || 'Judul Majalah Karya Mas Fano',
+        author: document.getElementById('input-author').value || 'Mas Fano',
+        coverUrl: document.getElementById('input-cover-data').value || ''
+      };
+
+      document.getElementById('live-cover-preview').innerHTML = buildMagazineCoverHTML(draftEdition, 'card');
+
+      const prosePreview = document.getElementById('live-prose-preview');
+      if (contentVal.trim()) {
+        prosePreview.innerHTML = renderEditorialBody(contentVal);
+      } else {
+        prosePreview.innerHTML = '<p class="italic text-stone-400">Pratinjau isi naskah akan muncul saat Mas Fano mulai mengetik...</p>';
+      }
+      lucide.createIcons();
+    }
+
+    ['input-issue-number', 'input-category', 'input-title', 'input-author', 'input-cover-data', 'input-content'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateLivePreview);
+    });
+
+    // =========================================================================
+    // 9. CRUD FIREBASE REALTIME DATABASE (BUAT, EDIT, JADIKAN UTAMA, HAPUS)
+    // =========================================================================
+    document.getElementById('magazine-editor-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const submitBtn = document.getElementById('publish-submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-60');
+
+      const editId = document.getElementById('edit-doc-id').value.trim();
+      const issueNumber = document.getElementById('input-issue-number').value.trim();
+      const category = document.getElementById('input-category').value;
+      const title = document.getElementById('input-title').value.trim();
+      const summary = document.getElementById('input-summary').value.trim();
+      const author = document.getElementById('input-author').value.trim() || 'Mas Fano';
+      const coverUrl = document.getElementById('input-cover-data').value.trim();
+      const content = document.getElementById('input-content').value.trim();
+      const isFeatured = document.getElementById('input-featured').checked;
+
+      const todayStr = new Date().toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      try {
+        // Jika dijadikan Edisi Utama, lepas status isFeatured dari edisi lain terlebih dahulu
+        if (isFeatured) {
+          const updates = {};
+          state.editions.forEach(item => {
+            if (item.isFeatured && item.id !== editId) {
+              updates[`${item.id}/isFeatured`] = false;
+            }
+          });
+          if (Object.keys(updates).length > 0) {
+            await update(editionsRef, updates);
+          }
+        }
+
+        if (editId) {
+          // UPDATE edisi yang sudah ada
+          const targetRef = ref(db, `penaspace/editions/${editId}`);
+          await update(targetRef, {
+            issueNumber,
+            category,
+            title,
+            summary,
+            author,
+            coverUrl,
+            content,
+            isFeatured
+          });
+          showToast('Perubahan edisi berhasil disimpan ke Cloud!');
+        } else {
+          // PUSH / CREATE edisi baru
+          const newEditionRef = push(editionsRef);
+          await set(newEditionRef, {
+            issueNumber,
+            category,
+            title,
+            summary,
+            author,
+            coverUrl,
+            content,
+            isFeatured,
+            publishedAt: todayStr,
+            createdAt: Date.now()
+          });
+          showToast('Edisi baru berhasil diterbitkan ke PenaSpace!');
+        }
+
+        resetEditorForm();
+      } catch (err) {
+        console.error('Firebase Write Error:', err);
+        if (String(err.message).toLowerCase().includes('permission')) {
+          updateDatabaseStatusUI('permission_denied');
+          showToast('Gagal menyimpan: Rules Firebase masih terkunci!', 'error');
+        } else {
+          showToast('Gagal menyimpan edisi. Periksa koneksi internet.', 'error');
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-60');
+      }
+    });
+
+    window.resetEditorForm = function () {
+      document.getElementById('edit-doc-id').value = '';
+      const nextNum = String(state.editions.length + 1).padStart(2, '0');
+      document.getElementById('input-issue-number').value = `Vol. 01 • Edisi ${nextNum}`;
+      document.getElementById('input-category').value = 'Esai';
+      document.getElementById('input-title').value = '';
+      document.getElementById('input-summary').value = '';
+      document.getElementById('input-author').value = 'Mas Fano';
+      document.getElementById('input-cover-data').value = '';
+      document.getElementById('input-content').value = '';
+      document.getElementById('input-featured').checked = false;
+
+      document.getElementById('editor-mode-badge').textContent = 'Edisi Baru';
+      document.getElementById('editor-form-title').textContent = 'Tulis Edisi Majalah';
+      document.getElementById('publish-btn-label').textContent = 'Terbitkan ke PenaSpace';
+      document.getElementById('reset-editor-btn').classList.add('hidden');
+      updateLivePreview();
+    };
+
+    window.editMagazineEdition = function (edId) {
+      const ed = state.editions.find(item => item.id === edId);
+      if (!ed) return;
+
+      document.getElementById('edit-doc-id').value = ed.id;
+      document.getElementById('input-issue-number').value = ed.issueNumber || '';
+      document.getElementById('input-category').value = ed.category || 'Esai';
+      document.getElementById('input-title').value = ed.title || '';
+      document.getElementById('input-summary').value = ed.summary || '';
+      document.getElementById('input-author').value = ed.author || 'Mas Fano';
+      document.getElementById('input-cover-data').value = ed.coverUrl || '';
+      document.getElementById('input-content').value = ed.content || '';
+      document.getElementById('input-featured').checked = Boolean(ed.isFeatured);
+
+      document.getElementById('editor-mode-badge').textContent = 'Mode Sunting';
+      document.getElementById('editor-form-title').textContent = `Sunting ${ed.issueNumber || 'Edisi'}`;
+      document.getElementById('publish-btn-label').textContent = 'Simpan Perubahan';
+      document.getElementById('reset-editor-btn').classList.remove('hidden');
+
+      updateLivePreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`Menyunting "${ed.title}"`);
+    };
+
+    window.setFeaturedEdition = async function (edId) {
+      try {
+        const updates = {};
+        state.editions.forEach(item => {
+          updates[`${item.id}/isFeatured`] = (item.id === edId);
+        });
+        await update(editionsRef, updates);
+        showToast('Edisi Utama berhasil diperbarui!');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal mengubah Edisi Utama.', 'error');
+      }
+    };
+
+    window.deleteMagazineEdition = async function (edId) {
+      const ed = state.editions.find(item => item.id === edId);
+      if (!ed) return;
+
+      const confirmed = await showConfirmDialog(
+        'Hapus Edisi Majalah?',
+        `Edisi "${ed.title}" akan dihapus permanen dari database Cloud PenaSpace.`
+      );
+      if (!confirmed) return;
+
+      try {
+        await remove(ref(db, `penaspace/editions/${edId}`));
+        if (document.getElementById('edit-doc-id').value === edId) {
+          resetEditorForm();
+        }
+        showToast('Edisi berhasil dihapus dari Cloud.');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menghapus edisi.', 'error');
+      }
+    };
+
+    function renderStudioEditionsList() {
+      const listEl = document.getElementById('studio-issues-list');
+      const countEl = document.getElementById('studio-total-count');
+      const sorted = [...state.editions].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      countEl.textContent = `${sorted.length} Edisi Tersimpan`;
+
+      if (sorted.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-inkMuted text-center py-6">Belum ada edisi yang diterbitkan.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = sorted.map(ed => `
+        <div class="p-4 rounded-2xl bg-white border border-borderWarm flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-burgundy/40 transition">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-mono font-bold text-ink bg-paperWarm px-2 py-0.5 rounded">${escapeHtml(ed.issueNumber || 'Vol. 01')}</span>
+              <span class="font-bold text-burgundy">${escapeHtml(ed.category || 'Esai')}</span>
+              ${ed.isFeatured ? `<span class="px-2 py-0.5 rounded-full bg-burgundySoft text-burgundy font-bold text-[11px]">★ Edisi Utama</span>` : ''}
+              <span class="text-inkMuted">&bull; ${escapeHtml(ed.publishedAt || '')}</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-ink">${escapeHtml(ed.title)}</h3>
+            <p class="text-xs text-inkMuted line-clamp-1">${escapeHtml(ed.summary)}</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            ${!ed.isFeatured ? `
+              <button
+                onclick="setFeaturedEdition('${ed.id}')"
+                class="px-3 py-2 rounded-xl bg-burgundySoft hover:bg-burgundy hover:text-white text-burgundy text-xs font-semibold transition"
+              >
+                Jadikan Utama
+              </button>
+            ` : ''}
+            <button
+              onclick="editMagazineEdition('${ed.id}')"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-paperWarm hover:bg-ink hover:text-white text-ink text-xs font-semibold transition"
+            >
+              <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+              <span>Edit</span>
+            </button>
+            <button
+              onclick="deleteMagazineEdition('${ed.id}')"
+              title="Hapus Edisi"
+              class="p-2 rounded-xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white transition"
+            >
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 10. REAL-TIME LISTENER & AUTO SEEDING JIKA DATABASE KOSONG
+    // =========================================================================
+    async function seedInitialEditions() {
+      if (state.seedAttempted) return;
+      state.seedAttempted = true;
+      try {
+        const snap = await get(editionsRef);
+        if (!snap.exists()) {
+          for (const item of INITIAL_SEED_EDITIONS) {
+            const newRef = push(editionsRef);
+            await set(newRef, item);
+          }
+        }
+      } catch (err) {
+        console.error('Seeding error:', err);
+      }
+    }
+
+    function initRealtimeSync() {
+      // Dengarkan perubahan PIN di settings (jika pernah diubah Mas Fano)
+      onValue(settingsRef, (snap) => {
+        const val = snap.val();
+        if (val && val.studioPin) {
+          state.studioPin = String(val.studioPin);
+        }
+      }, () => {});
+
+      // Dengarkan daftar edisi secara real-time di path 'penaspace/editions'
+      onValue(
+        editionsRef,
+        async (snapshot) => {
+          updateDatabaseStatusUI('connected');
+
+          const data = snapshot.val();
+          if (!data) {
+            state.editions = [];
+            await seedInitialEditions();
+          } else {
+            state.editions = Object.entries(data).map(([id, val]) => ({
+              id,
+              ...val
+            }));
+          }
+
+          renderPublicPortal();
+          if (state.isStudioAuthenticated) {
+            renderStudioEditionsList();
+          }
+
+          // Buka reader jika diakses langsung via #/baca/{id}
+          const hash = window.location.hash || '';
+          if (hash.startsWith('#/baca/') && !state.activeReaderEditionId) {
+            const targetId = hash.replace('#/baca/', '').trim();
+            if (targetId) openMagazineReader(targetId, false);
+          }
+        },
+        (error) => {
+          console.error('Firebase onValue error:', error);
+          updateDatabaseStatusUI('permission_denied');
+          document.getElementById('reader-loading').classList.add('hidden');
+        }
+      );
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCategoryTabs();
+      handleRouteChange();
+      lucide.createIcons();
+      initRealtimeSync();
+    });
+  </script>
+</body>
+</html>
